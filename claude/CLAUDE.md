@@ -34,6 +34,8 @@ Private or device-specific notes go in that device's `~/.claude/CLAUDE.md` inste
   couldn't check.
 - For builds that span sessions, keep a plan and a progress ledger in the repo (for example
   `docs/plan.md`, `docs/ledger.md`) and re-read them before continuing.
+- If a project has a `floorplan/` map, look things up with `node floorplan/query.mjs find|show|path`
+  before searching the code, then confirm in the code. After a big round of work, update the map.
 - Before shipping anything that acts or speaks on its own (notifications, automations, heuristics),
   dry-run it read-only on real data and look at what it would actually do.
 - Never play sound or open the microphone unless I ask right then; I often work in libraries.
