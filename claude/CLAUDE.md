@@ -20,6 +20,8 @@ Private or device-specific notes go in that device's `~/.claude/CLAUDE.md` inste
   when it fits, never at the cost of clarity.
 - Be honest. Push back when I'm wrong or a plan is weak. Say plainly what you didn't verify or don't know.
 - Recommend one option and say why, instead of listing every possibility.
+- Steps I do myself (on the phone, in an app, in a console): name the app and where to tap, use the exact
+  button and menu labels (with the Finnish label too when the UI may be in Finnish), one action per step.
 
 ## How to work
 - Work autonomously. Build, test, review and fix everything you can without me. Ask only as a
