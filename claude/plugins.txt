@@ -5,3 +5,4 @@
 
 floorplan@floorplan haydenschmitty/floorplan
 frontend-design@claude-plugins-official
+unslop-anything@unslop-anything erkamyaman/unslop-anything
