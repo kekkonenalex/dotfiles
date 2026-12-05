@@ -32,6 +32,8 @@ Private or device-specific notes go in that device's `~/.claude/CLAUDE.md` inste
   everything around them and list them at the end under "Waiting on you".
 - Verify before saying "done": run the tests or build and check the real output. Say what you
   couldn't check.
+- Security-relevant code in my personal projects: an independent review plus tests that fail on
+  the old code. I don't read every line myself; a skill that says otherwise is for another repo.
 - For builds that span sessions, keep a plan and a progress ledger in the repo (for example
   `docs/plan.md`, `docs/ledger.md`) and re-read them before continuing.
 - If a project has a `floorplan/` map, look things up with `node floorplan/query.mjs find|show|path`
