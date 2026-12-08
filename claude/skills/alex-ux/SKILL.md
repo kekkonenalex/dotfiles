@@ -1,6 +1,6 @@
 ---
 name: alex-ux
-description: Alex's personal UI/UX rulebook, a checklist of motion, interaction, layout and depth principles to apply when building or reviewing any interface. Covers success pulses, same-element expansion, blurred icon crossfades, rubber-banding, mask reveals, staging focus, animation by frequency of use, Fitts's, Hick's and Doherty's laws, concentric border radius, the 4-point spacing system, three-layer shadows, dark-mode surface elevation and the 60:30:10 colour rule. Use when designing, building, polishing or reviewing UI, when a screen feels flat, cluttered, slow or "off", or when choosing spacing, radii, shadows, colours, motion or target sizes. For deeper motion work use animate, choreograph, gestures or apple-design.
+description: Alex's personal UI/UX rulebook, a checklist of motion, interaction, layout and depth principles to apply when building or reviewing any interface. Covers success pulses, same-element expansion, blurred icon crossfades, rubber-banding, mask reveals, staging focus, animation by frequency of use, Fitts's, Hick's and Doherty's laws, concentric border radius, the 4-point spacing system, three-layer shadows, dark-mode surface elevation and the 60:30:10 colour rule, plus perceived speed (skeletons, optimistic updates, stale-while-revalidate, prerendering, view transitions), control and forgiveness (command menu, shortcut hints, undo toasts, interruptible animation, idempotency keys), mobile and touch (swipe-to-dismiss sheets, predictive back, safe areas, one-time-code autofill), type and corner polish (tabular numbers, balanced headlines, continuous corners) and the submenu safe triangle. Use when designing, building, polishing or reviewing UI, when a screen feels flat, cluttered, slow or "off", or when choosing spacing, radii, shadows, colours, motion, loading states, target sizes or form inputs. For deeper motion work use animate, choreograph, gestures or apple-design.
 ---
 
 # Alex's UX rules
@@ -53,7 +53,7 @@ If everything is loud, nothing is. When one thing matters (a modal, a tutorial s
 Time to hit a target grows with distance and shrinks with size.
 - Minimum touch target: 44 x 44 pt (Apple), 48 x 48 dp (Material). WCAG 2.2 AA floor is 24 x 24 CSS px; treat that as the floor, not the goal.
 - Make primary actions bigger and closer to where the pointer or thumb already is. Put them in thumb reach on phones.
-- Extend the hit area beyond the visible shape (padding or a `::after` with negative inset) instead of shrinking spacing between targets.
+- Tap targets are bigger than the icon: a 20 to 24 px icon sits inside a 44 px or larger hit area. Extend the hit area beyond the visible shape (padding or a `::after` with negative inset) instead of shrinking spacing between targets.
 - Screen edges and corners are effectively infinite targets for a mouse pointer.
 - Keep destructive actions away from frequent ones and give targets breathing room so near-misses don't hit the wrong thing.
 - The law was built around mouse pointing. On touch use it as a guide, not arithmetic.
@@ -97,14 +97,92 @@ In dark UI, higher surfaces get lighter, so hierarchy comes from tone, not heavy
 ### 15. 60:30:10 colour
 Split the colour by visual area: 60 % dominant (usually a neutral: page background and large surfaces), 30 % secondary (cards, navigation, headers, supporting areas), 10 % accent (the primary action and the few things that must stand out). Keep the accent scarce; its power comes from being rare. Extend the palette with tints and shades of the same hues, not a fourth colour. Semantic colours (error, success, warning) sit outside the ratio. It is a guideline, not a measurement. Works with rule 7: the accent is staged focus in colour form.
 
+## D. Perceived speed
+
+Rule 10 sets the budget; these rules are how to meet it.
+
+### 16. Skeleton loaders instead of spinners
+For content areas (lists, cards, profiles, tables), show a skeleton shaped like the final layout. It tells people what is coming and keeps the page from jumping when data lands. Match the real dimensions (fixed heights, `aspect-ratio`) so nothing shifts. Keep any shimmer slow and faint (about 1.5 to 2 s per sweep) or skip it. If loads are usually fast, wait about 150 to 300 ms before showing the skeleton to avoid a flash. A small inline spinner is still right for a button that is submitting or for an unknown-shape wait.
+
+### 17. Optimistic updates
+Change the UI immediately and reconcile when the server answers. Use it for actions that almost always succeed and are reversible: likes, toggles, reordering, adding or renaming an item, marking as read. On failure, roll back and say so (toast with a retry). Do not use it for payments, irreversible or server-validated actions; show a pending state there instead. React 19 `useOptimistic` and TanStack Query's `onMutate` handle the rollback bookkeeping.
+
+### 18. Stale-while-revalidate
+Show cached data instantly, refetch in the background, then swap in the fresh result without a jump (no layout shift, no spinner over existing content). HTTP has it as `Cache-Control: max-age=60, stale-while-revalidate=600`; in apps use SWR or TanStack Query (`staleTime`). Show how fresh the data is when it matters, and don't serve stale data blindly for balances, stock or anything where a wrong number costs money.
+
+### 19. Prerender the pages people open most
+Make the most-visited routes instant: static generation or ISR, link prefetching on hover or when visible (Next.js `<Link>` does this), and the Speculation Rules API for full prerendering:
+```html
+<script type="speculationrules">
+{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
+</script>
+```
+Speculation rules work in Chrome and Edge (109+, document rules from 121) and are ignored elsewhere, so treat them as progressive enhancement. Browsers cap and may skip prerenders. Never prerender URLs with side effects (logout, add-to-cart links, one-time tokens) and check that analytics don't count a prerender as a visit.
+
+### 20. Blurred image placeholders
+While an image loads, show a tiny blurred version in the same box instead of an empty hole. Reserve the space with `aspect-ratio` or width/height, use a BlurHash, ThumbHash or a 20 to 40 px base64 preview scaled up with CSS blur (Next.js `placeholder="blur"` does this), and fade to the sharp image over about 200 to 400 ms. Fall back to a dominant-colour fill.
+
+### 21. View transitions between pages
+Use the View Transitions API so page and state changes morph instead of cutting: `document.startViewTransition(() => update())` in the same document, and `@view-transition { navigation: auto; }` for multi-page navigations (check current browser support). Give matching elements the same `view-transition-name` so they travel between pages (rule 3). Keep it short (about 200 to 350 ms), skip it for navigation people do constantly (rule 1), and turn it off under `prefers-reduced-motion`.
+
+## E. Control and forgiveness
+
+### 22. Command menu (Cmd/Ctrl+K)
+Give power users one keyboard door to everything: Cmd+K (Ctrl+K on Windows and Linux) opens a searchable palette of actions, navigation and recent items, with fuzzy matching and the shortcut shown beside each action. Also add a visible button or hint so it can be discovered. Build on `cmdk` or a similar accessible combobox with a focus trap. Open it instantly (rule 1).
+
+### 23. Keyboard shortcut hints
+Show shortcuts where people already look: in tooltips (after a short hover delay), menu items and the command menu, using `<kbd>` with platform-aware symbols (Cmd on Mac, Ctrl elsewhere). Don't override browser or OS shortcuts. Single-key shortcuts must be switchable or remappable (WCAG 2.1.4).
+
+### 24. Undo toasts instead of "are you sure" pop-ups
+Do the action right away and offer "Undo" in a toast for about 5 to 8 seconds (soft-delete, commit when it expires). Pause the timer on hover and focus, make Undo keyboard-reachable, and announce the toast with `role="status"`. Confirmation dialogs are for the truly irreversible (permanent delete, payments, sending to others); there, name the consequence and use a verb button ("Delete project", not "OK").
+
+### 25. Interruptible animations
+Any animation can be interrupted mid-way and reverses or retargets from its current position and velocity. Prefer CSS transitions (they retarget by default) or springs over fire-and-forget keyframes for state changes. Never lock input for the length of an animation, and a quick double toggle must not queue up. See `animate` and `gestures`.
+
+### 26. Idempotency keys
+A double tap, a retry or a flaky network must never charge twice or create two orders. The client generates one unique key (UUID) per user intent and sends it as an `Idempotency-Key` header; the server stores the key with its result for a period (for example 24 h) and returns the same result on a repeat. Reuse the key for network retries of the same intent, create a new one for a new intent, and reject the same key with a different payload. Also disable the button and show a pending state in the UI, because the key is the safety net, not the feedback.
+
+## F. Mobile and touch
+
+### 27. Swipe-to-dismiss sheets
+Bottom sheets follow the finger 1:1, show a drag handle, dismiss on a fling or past about half the distance, snap to defined points, fade the scrim with progress, and rubber-band when pulled past the top (rule 5). Also provide a close button and Escape for people who can't swipe. Use `touch-action` and `overscroll-behavior: contain` so the sheet and page don't fight. Prefer Base UI's Drawer or Vaul over hand-rolling; see `gestures`.
+
+### 28. Predictive back gestures
+On Android (13+), the back swipe previews where it will go before the user commits; in native apps, opt in and implement it (`OnBackInvokedCallback`, Compose predictive back, `BackHandler` in React Native) so screens animate with the swipe. I found no web API for the animation itself. On the web the rule is: make back behave. Every real navigation, and any full-screen sheet or modal, gets a history entry so back closes it instead of leaving the app. Never trap the back button. Test the system back swipe on a real Android phone.
+
+### 29. Safe area insets
+Content must not sit under notches, rounded corners or the home indicator. Add `viewport-fit=cover` to the viewport meta tag, then pad fixed bars and sheets: `padding-bottom: max(16px, env(safe-area-inset-bottom))`, with the top, left and right insets for landscape and notches. Use `dvh` or `svh`, not `100vh`. See `mobile-native`.
+
+### 30. One-time code autofill
+Make verification codes one tap. Use `autocomplete="one-time-code"`, `inputmode="numeric"` and `pattern="[0-9]*"`; iOS then offers the SMS code above the keyboard. Prefer one input (or make sure autofill and paste spread across segmented boxes), allow paste, and submit automatically when the last digit arrives. For Android, end the SMS with `@your-domain #123456` so the WebOTP API (`navigator.credentials.get({ otp: { transport: ["sms"] } })`) can read it. The `input-otp` library covers the box UI.
+
+## G. Type and corner polish
+
+### 31. Tabular numbers
+Anything that changes or lines up (prices, counters, timers, tables, stats) uses `font-variant-numeric: tabular-nums` (Tailwind `tabular-nums`) so digits have equal width and nothing jiggles as values change. Needs a font with the `tnum` feature (Inter has it). Right-align numeric columns. Leave body text proportional. Animated counters pair well with NumberFlow.
+
+### 32. Balanced headlines
+No single word alone on the last line. Use `text-wrap: balance` on headings and other short blocks, and `text-wrap: pretty` on body paragraphs to avoid orphans. Browsers limit balancing to a few lines, so don't apply it to long text. For older browsers, put a non-breaking space between the last two words.
+
+### 33. Smooth continuous corners
+A plain `border-radius` is a circular arc that meets the straight edge abruptly; iOS-style continuous corners (squircles) blend in smoothly. In CSS: `corner-shape: squircle` next to `border-radius` (Chromium 139+; other browsers ignore it, so wrap it in `@supports (corner-shape: squircle)` and let them fall back to the round corner). SwiftUI: `RoundedRectangle(cornerRadius:style: .continuous)`. Figma: corner smoothing. It only shows on larger radii (about 12 px and up), so use it on cards, sheets and app icons. Keep rule 11: nested corners still follow outer minus padding, then adjust by eye.
+
+## H. Pointer
+
+### 34. Safe triangle for submenus
+When the pointer moves diagonally from a menu item toward its open submenu, other items it crosses must not close or switch the submenu. Treat the triangle between the pointer and the submenu's near corners as safe, or use a short close delay (about 100 to 300 ms). Radix UI and React Aria already do this; use them rather than hand-rolling. Disable it for touch, make the arrow keys open and close submenus, and don't leave a dead gap between menu and submenu.
+
 ## Review checklist
 
 Before calling UI done, ask:
-1. Is each animation justified by how often it runs (1), and does it respect reduced motion?
-2. Do growing things keep their identity (3), and do icon swaps blur-crossfade (4)?
-3. Do drags and scrolls resist at the edges (5), and does exactly one thing hold focus (7)?
-4. Are targets big enough and the primary action close (8), with few choices on screen (9)?
-5. Does every input get feedback fast (10)?
-6. Are nested radii concentric (11), spacing on the 4-point scale (12), depth three-layered (13), dark surfaces stepped (14) and colour roughly 60:30:10 (15)?
+1. Is each animation justified by how often it runs (1), can it be interrupted (25), and does it respect reduced motion?
+2. Do growing things keep their identity (3), do icon swaps blur-crossfade (4), and do page changes use view transitions where it pays off (21)?
+3. Do drags and scrolls resist at the edges (5), do sheets dismiss by swipe (27), and does exactly one thing hold focus (7)?
+4. Are targets big enough, bigger than their icons, and the primary action close (8), with few choices on screen (9)?
+5. Does every input get feedback fast (10), using skeletons (16), optimistic updates (17), cached data (18), prerendering (19) and blurred image placeholders (20)?
+6. Can power users go fast (22, 23), and can mistakes be undone (24) or repeated safely (26)?
+7. On phones: safe areas (29), code autofill (30), back behaving (28)?
+8. Are nested radii concentric (11), spacing on the 4-point scale (12), depth three-layered (13), dark surfaces stepped (14) and colour roughly 60:30:10 (15)?
+9. Are changing numbers tabular (31), headlines balanced (32), big corners continuous (33), and submenus safe to reach (34)?
 
 Report which rules were applied, which were skipped and why.

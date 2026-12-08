@@ -1,0 +1,8 @@
+# MCP servers registered at user scope on every machine by the bootstrap scripts.
+# One per line: <name> <ENV=value,ENV2=value | -> <command and arguments...>
+# Use - when there are no environment variables. On Windows the bootstrap wraps the command in
+# `cmd /c` itself, so write it as you would on macOS/Linux. Pin exact package versions.
+# A server that is already registered is left alone. Lines starting with # are ignored.
+# (The perplexity-ask server in mcp-servers/ is registered by hand, see its README.)
+
+boardui BOARDUI_TELEMETRY_DISABLED=1,DO_NOT_TRACK=1 npx -y boardui@0.5.12 mcp

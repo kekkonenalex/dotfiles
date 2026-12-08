@@ -86,3 +86,33 @@ if (-not (Test-Path $agentSkillList)) {
         if ($LASTEXITCODE -eq 0) { Write-Output "skills ready: $source ($($missing -join ', '))" } else { Write-Output "FAILED to install skills from $source" }
     }
 }
+
+# Register the MCP servers listed in claude/mcp.txt at user scope (skipped when already present).
+# cmd /c is used so the `--` separator reaches the claude CLI intact, and the server command is
+# wrapped in `cmd /c` because Windows can't launch npx directly.
+$mcpList = Join-Path $dotfiles "claude\mcp.txt"
+if (-not (Test-Path $mcpList)) {
+    Write-Output "SKIP MCP servers: claude\mcp.txt not found."
+} elseif (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
+    Write-Output "SKIP MCP servers: the claude CLI isn't on PATH. Install Claude Code, then re-run this script."
+} else {
+    $claudeConfig = "$HOME\.claude.json"
+    Get-Content $mcpList | ForEach-Object {
+        $line = $_.Trim()
+        if ($line -eq "" -or $line.StartsWith("#")) { return }
+        $parts = $line -split "\s+"
+        $name = $parts[0]
+        $envSpec = $parts[1]
+        $serverCommand = ($parts | Select-Object -Skip 2) -join " "
+        $registered = $false
+        if (Test-Path $claudeConfig) {
+            $cfg = Get-Content $claudeConfig -Raw | ConvertFrom-Json
+            if ($cfg.mcpServers -and ($cfg.mcpServers.PSObject.Properties.Name -contains $name)) { $registered = $true }
+        }
+        if ($registered) { Write-Output "OK (already registered): MCP $name"; return }
+        $envFlags = ""
+        if ($envSpec -ne "-") { foreach ($pair in ($envSpec -split ",")) { $envFlags += " -e $pair" } }
+        cmd /c "claude mcp add $name --scope user$envFlags -- cmd /c $serverCommand" | Out-Null
+        if ($LASTEXITCODE -eq 0) { Write-Output "MCP ready: $name" } else { Write-Output "FAILED to register MCP server $name" }
+    }
+}

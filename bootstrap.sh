@@ -86,3 +86,31 @@ else
         fi
     done < "$dotfiles/claude/agent-skills.txt"
 fi
+
+# Register the MCP servers listed in claude/mcp.txt at user scope (skipped when already present).
+if [ ! -f "$dotfiles/claude/mcp.txt" ]; then
+    echo "SKIP MCP servers: claude/mcp.txt not found."
+elif ! command -v claude >/dev/null 2>&1; then
+    echo "SKIP MCP servers: the claude CLI isn't on PATH. Install Claude Code, then re-run this script."
+elif ! command -v node >/dev/null 2>&1; then
+    echo "SKIP MCP servers: node isn't on PATH (needed to read ~/.claude.json)."
+else
+    while read -r name env_spec server_command; do
+        case "$name" in ''|'#'*) continue ;; esac
+        if node -e 'const c=require(process.argv[1]);process.exit(c.mcpServers&&c.mcpServers[process.argv[2]]?0:1)' "$HOME/.claude.json" "$name" 2>/dev/null; then
+            echo "OK (already registered): MCP $name"
+            continue
+        fi
+        env_flags=()
+        if [ "$env_spec" != "-" ]; then
+            IFS=',' read -ra pairs <<< "$env_spec"
+            for pair in "${pairs[@]}"; do env_flags+=(-e "$pair"); done
+        fi
+        # shellcheck disable=SC2086
+        if claude mcp add "$name" --scope user ${env_flags[@]+"${env_flags[@]}"} -- $server_command </dev/null >/dev/null; then
+            echo "MCP ready: $name"
+        else
+            echo "FAILED to register MCP server $name"
+        fi
+    done < "$dotfiles/claude/mcp.txt"
+fi

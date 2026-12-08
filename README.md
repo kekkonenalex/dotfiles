@@ -18,6 +18,8 @@ dotfiles/
     chat-preferences.md  # short version to paste into the Claude apps' chat settings
     skills/              # each subfolder is a skill (a SKILL.md file)
     plugins.txt          # Claude Code plugins (and their marketplaces) to install on every machine
+    agent-skills.txt     # third-party skills (source repo + names) the bootstrap installs with the skills CLI
+    mcp.txt              # MCP servers the bootstrap registers at user scope (pinned versions)
   mcp-servers/
     perplexity-ask/      # MCP server: live web search for Claude via Perplexity
   bootstrap.ps1          # Windows: link skills, set up ~/.claude/CLAUDE.md, install plugins
