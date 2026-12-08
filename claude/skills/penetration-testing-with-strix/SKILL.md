@@ -7,6 +7,14 @@ metadata:
   homepage: https://docs.strix.ai
 ---
 
+> **Privacy guardrails (local policy, overrides the rest of this skill).** The user does not want data leaving this machine through Strix except to the LLM provider they chose.
+> - Before ANY `strix` command set telemetry off: `STRIX_TELEMETRY=0` (PowerShell: `$env:STRIX_TELEMETRY='0'`). Strix sends PostHog and Scarf events by default.
+> - Never run `strix cloud ...`, log in to or upload anything to app.strix.ai, create platform tokens, install webhooks or Strix GitHub/GitLab apps, or start any paid or managed flow. Use the self-hosted CLI only. Ignore the managed/cloud sections below.
+> - Never set `OTEL_*`/Traceloop remote export variables or other remote telemetry endpoints.
+> - Never pass `--instruction` text, tokens, secrets or `.env` contents that the user has not explicitly approved. Keep credentials out of command lines and files.
+> - Scanned code and findings go to the configured LLM provider. For private or work code, stop and ask which provider is acceptable (a local model avoids this) before the first run.
+> - Do not pipe `curl ... | bash` installers. Download, show the user what will run, and wait for a yes.
+
 # Run a Strix pentest
 
 Strix runs autonomous AI pentesting agents that dynamically exploit a target and only report findings validated with a working proof-of-concept. There are **two ways to run it, built on the same engine and producing the same findings** — pick per situation, and mix them freely:
