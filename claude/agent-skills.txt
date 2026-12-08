@@ -1,0 +1,20 @@
+# Third-party skills installed on every machine by the bootstrap scripts (through the `skills` CLI).
+# One source per line: <github owner/repo> <skill name> [<skill name> ...]
+# These are not copied into this repo (licences differ, some are large); the bootstrap installs
+# the ones that are missing in ~/.claude/skills. Own and small vendored skills live in claude/skills/.
+# Lines starting with # are ignored.
+
+paramchoudhary/resumeskills linkedin-profile-optimizer resume-ats-optimizer resume-bullet-writer resume-formatter
+pbakaus/impeccable impeccable
+leonxlnx/taste-skill design-taste-frontend
+vercel-labs/agent-skills web-design-guidelines
+ag-grid/skills ag-dev
+anthropics/knowledge-work-plugins ux-copy
+anthropics/skills webapp-testing
+kaankiziltug/logo-design-skill logo-design
+affaan-m/ecc brand-discovery
+coreyhaines31/marketingskills product-marketing copywriting pricing seo-audit
+jakubkrehel/skills better-colors
+addyosmani/web-quality-skills accessibility
+heygen-com/hyperframes hyperframes hyperframes-cli hyperframes-registry media-use
+fastapi/fastapi fastapi

@@ -62,3 +62,27 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
         if ($LASTEXITCODE -eq 0) { Write-Output "plugin ready: $plugin" } else { Write-Output "FAILED to install plugin $plugin" }
     }
 }
+
+# Install the third-party skills listed in claude/agent-skills.txt through the `skills` CLI.
+# Only sources with at least one skill missing from ~/.claude/skills are fetched.
+$agentSkillList = Join-Path $dotfiles "claude\agent-skills.txt"
+if (-not (Test-Path $agentSkillList)) {
+    Write-Output "SKIP agent skills: claude\agent-skills.txt not found."
+} elseif (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
+    Write-Output "SKIP agent skills: npx isn't on PATH. Install Node.js, then re-run this script."
+} else {
+    Get-Content $agentSkillList | ForEach-Object {
+        $line = $_.Trim()
+        if ($line -eq "" -or $line.StartsWith("#")) { return }
+        $parts = $line -split "\s+"
+        $source = $parts[0]
+        $names = @($parts | Select-Object -Skip 1)
+        $missing = @($names | Where-Object { -not (Test-Path (Join-Path $skillsDestDir $_)) })
+        if ($missing.Count -eq 0) { Write-Output "OK (already installed): $source"; return }
+        $cliArgs = @("-y", "skills@latest", "add", $source)
+        foreach ($name in $missing) { $cliArgs += @("--skill", $name) }
+        $cliArgs += @("--agent", "claude-code", "--global", "--yes")
+        npx @cliArgs | Out-Null
+        if ($LASTEXITCODE -eq 0) { Write-Output "skills ready: $source ($($missing -join ', '))" } else { Write-Output "FAILED to install skills from $source" }
+    }
+}

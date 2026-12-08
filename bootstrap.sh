@@ -59,3 +59,30 @@ else
         fi
     done < "$dotfiles/claude/plugins.txt"
 fi
+
+# Install the third-party skills listed in claude/agent-skills.txt through the `skills` CLI.
+# Only sources with at least one skill missing from ~/.claude/skills are fetched.
+if [ ! -f "$dotfiles/claude/agent-skills.txt" ]; then
+    echo "SKIP agent skills: claude/agent-skills.txt not found."
+elif ! command -v npx >/dev/null 2>&1; then
+    echo "SKIP agent skills: npx isn't on PATH. Install Node.js, then re-run this script."
+else
+    while read -r source names; do
+        case "$source" in ''|'#'*) continue ;; esac
+        args=()
+        for name in $names; do
+            if [ ! -e "$skills_dest_dir/$name" ] && [ ! -L "$skills_dest_dir/$name" ]; then
+                args+=(--skill "$name")
+            fi
+        done
+        if [ "${#args[@]}" -eq 0 ]; then
+            echo "OK (already installed): $source"
+            continue
+        fi
+        if npx -y skills@latest add "$source" "${args[@]}" --agent claude-code --global --yes </dev/null >/dev/null; then
+            echo "skills ready: $source"
+        else
+            echo "FAILED to install skills from $source"
+        fi
+    done < "$dotfiles/claude/agent-skills.txt"
+fi
