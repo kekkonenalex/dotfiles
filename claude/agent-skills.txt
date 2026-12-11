@@ -18,3 +18,4 @@ jakubkrehel/skills better-colors
 addyosmani/web-quality-skills accessibility
 heygen-com/hyperframes hyperframes hyperframes-cli hyperframes-registry media-use
 fastapi/fastapi fastapi
+anthropics/claude-cookbooks creating-financial-models
