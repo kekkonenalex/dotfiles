@@ -24,6 +24,21 @@ Get-ChildItem -Directory $skillsSrcDir | ForEach-Object {
     Write-Output "linked $($_.Name)"
 }
 
+# Link the whole claude/agents folder as ~/.claude/agents (subagent definitions), same junction trick.
+$agentsSrc = Join-Path $dotfiles "claude\agents"
+$agentsLink = "$HOME\.claude\agents"
+if (Test-Path $agentsLink) {
+    $item = Get-Item $agentsLink
+    if ($item.LinkType -eq "Junction" -and $item.Target -eq $agentsSrc) {
+        Write-Output "OK (already linked): agents"
+    } else {
+        Write-Output "SKIP (exists, not our junction): ~/.claude/agents -- move its files into claude\agents, then remove it and re-run"
+    }
+} else {
+    New-Item -ItemType Junction -Path $agentsLink -Target $agentsSrc | Out-Null
+    Write-Output "linked agents"
+}
+
 # Make ~/.claude/CLAUDE.md import the shared claude/CLAUDE.md. File symlinks need admin or
 # Developer Mode on Windows, so the device file holds a one-line @import instead.
 $importLine = "@~/dotfiles/claude/CLAUDE.md"

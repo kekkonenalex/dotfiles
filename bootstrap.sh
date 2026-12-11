@@ -25,6 +25,18 @@ for src in "$skills_src_dir"/*/; do
     echo "linked $name"
 done
 
+# Link the whole claude/agents folder as ~/.claude/agents (subagent definitions).
+agents_src="$dotfiles/claude/agents"
+agents_link="$HOME/.claude/agents"
+if [ -L "$agents_link" ] && [ "$(readlink "$agents_link")" = "$agents_src" ]; then
+    echo "OK (already linked): agents"
+elif [ -e "$agents_link" ] || [ -L "$agents_link" ]; then
+    echo "SKIP (exists, not our symlink): ~/.claude/agents -- move its files into claude/agents, then remove it and re-run"
+else
+    ln -s "$agents_src" "$agents_link"
+    echo "linked agents"
+fi
+
 # Make ~/.claude/CLAUDE.md import the shared claude/CLAUDE.md (same layout as on Windows,
 # so the device file can also hold private, machine-only notes).
 import_line="@~/dotfiles/claude/CLAUDE.md"

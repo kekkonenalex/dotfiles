@@ -17,6 +17,7 @@ dotfiles/
     CLAUDE.md            # shared instructions, imported by ~/.claude/CLAUDE.md on every machine
     chat-preferences.md  # short version to paste into the Claude apps' chat settings
     skills/              # each subfolder is a skill (a SKILL.md file)
+    agents/              # subagent definitions (researcher on Haiku, coder on Sonnet, reviewer on Opus)
     plugins.txt          # Claude Code plugins (and their marketplaces) to install on every machine
     agent-skills.txt     # third-party skills (source repo + names) the bootstrap installs with the skills CLI
     mcp.txt              # MCP servers the bootstrap registers at user scope (pinned versions)
